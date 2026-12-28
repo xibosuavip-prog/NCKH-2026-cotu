@@ -1190,7 +1190,7 @@
         <div class="section-head">
           <span class="kicker">Khám phá tương tác</span>
           <h2 id="vname"></h2>
-          <p class="section-note">Tài nguyên du lịch văn hóa theo khoản 2 Điều 15 Luật Du lịch 2017. Vị trí ghim là tạm tính, cần khảo sát GPS.</p>
+          <p class="section-note" id="mapNote">Tài nguyên du lịch văn hóa theo khoản 2 Điều 15 Luật Du lịch 2017. Vị trí ghim là tạm tính, cần khảo sát GPS.</p>
         </div>
 
         <div class="map-layout">
@@ -1364,76 +1364,116 @@
       gianbi: 'Thôn Giàn Bí'
     };
 
-    // gps: true khi đã đo tọa độ thực tế; images: ['media/a.jpg'], video, audio: đường dẫn tệp
-    const P = (id, v, t, name, lat, lng, text) => ({
-      id,
-      v,
-      t,
-      name,
-      lat,
-      lng,
-      text,
-      gps: false,
-      images: [],
-      video: '',
-      audio: ''
-    });
-
+    /*
+     * HƯỚNG DẪN THÊM HOẶC SỬA ĐỊA ĐIỂM BẰNG THÔNG SỐ GPS:
+     * - id: Mã riêng không trùng nhau (ví dụ Tà Lang: 'tl1', 'tl2', 'tl4'...; Giàn Bí: 'gb1', 'gb2', 'gb4'...)
+     * - v:  Thuộc thôn nào ('talang' = Thôn Tà Lang | 'gianbi' = Thôn Giàn Bí)
+     * - t:  Loại tài nguyên theo Luật Du lịch 2017:
+     *       0 = Di tích, kiến trúc
+     *       1 = Văn hóa truyền thống, lễ hội, văn nghệ dân gian
+     *       2 = Công trình lao động sáng tạo
+     * - lat: Vĩ độ GPS (số đứng trước trên Google Maps, ví dụ: 16.155820)
+     * - lng: Kinh độ GPS (số đứng sau trên Google Maps, ví dụ: 107.994150)
+     * - gps: Đổi thành true khi bạn đã điền tọa độ GPS thực tế (nút Chỉ đường sẽ dẫn thẳng tới tọa độ này)
+     * - images: Danh sách đường dẫn ảnh, ví dụ: ['media/anh-1.jpg', 'media/anh-2.jpg']
+     * - video:  Đường dẫn tệp video ('media/video.mp4') hoặc link nhúng ('https://www.youtube.com/embed/MA_VIDEO')
+     * - audio:  Đường dẫn tệp ghi âm phỏng vấn ('media/phong-van.mp3')
+     */
     const PLACES = [
-      P(
-        'tl1',
-        'talang',
-        0,
-        'Nhà Gươl Tà Lang',
-        16.1300,
-        107.9900,
-        'Gươl là nhà làng, biểu tượng gắn kết cộng đồng Cơ Tu, nơi sinh hoạt, đón khách, trưng bày sản phẩm nghề truyền thống trong các dịp lễ, Tết.'
-      ),
-      P(
-        'tl2',
-        'talang',
-        1,
-        'Nghề dệt thổ cẩm',
-        16.1312,
-        107.9885,
-        'Nghề truyền thống được phụ nữ Cơ Tu khôi phục. Nghệ nhân Nguyễn Thị Mai ở Tà Lang là một trong những người giữ nghề. Du khách có thể xem và tìm hiểu cách dệt hoa văn.'
-      ),
-      P(
-        'tl3',
-        'talang',
-        2,
-        'Trung tâm Văn hóa du lịch cộng đồng',
-        16.1288,
-        107.9915,
-        'Công trình dùng chung cho Tà Lang và Giàn Bí, khánh thành tháng 6/2025, là không gian sinh hoạt, trình diễn và trải nghiệm văn hóa Cơ Tu.'
-      ),
-      P(
-        'gb1',
-        'gianbi',
-        0,
-        'Nhà Gươl Giàn Bí',
-        16.1350,
-        107.9750,
-        'Không gian kiến trúc truyền thống để du khách tham quan và thưởng thức các loại hình văn hóa Cơ Tu.'
-      ),
-      P(
-        'gb2',
-        'gianbi',
-        1,
-        'Cồng chiêng và múa tung tung da dá',
-        16.1362,
-        107.9735,
-        'Tung tung là điệu múa của nam, da dá là của nữ, mô phỏng đời sống lao động và thể hiện lòng biết ơn. Nên liên hệ trước để biết lịch biểu diễn.'
-      ),
-      P(
-        'gb3',
-        'gianbi',
-        2,
-        'Sản phẩm đan lát, điêu khắc gỗ',
-        16.1338,
-        107.9765,
-        'Đan lát và tạc tượng gỗ là các nghề thủ công được cộng đồng khôi phục cho du khách tìm hiểu, trải nghiệm.'
-      )
+      {
+        id: 'tl1',
+        v: 'talang',
+        t: 0,
+        name: 'Nhà Gươl Tà Lang',
+        lat: 16.1300,
+        lng: 107.9900,
+        gps: false,
+        text: 'Gươl là nhà làng, biểu tượng gắn kết cộng đồng Cơ Tu, nơi sinh hoạt, đón khách, trưng bày sản phẩm nghề truyền thống trong các dịp lễ, Tết.',
+        images: [],
+        video: '',
+        audio: ''
+      },
+      {
+        id: 'tl2',
+        v: 'talang',
+        t: 1,
+        name: 'Nghề dệt thổ cẩm',
+        lat: 16.1312,
+        lng: 107.9885,
+        gps: false,
+        text: 'Nghề truyền thống được phụ nữ Cơ Tu khôi phục. Nghệ nhân Nguyễn Thị Mai ở Tà Lang là một trong những người giữ nghề. Du khách có thể xem và tìm hiểu cách dệt hoa văn.',
+        images: [],
+        video: '',
+        audio: ''
+      },
+      {
+        id: 'tl3',
+        v: 'talang',
+        t: 2,
+        name: 'Trung tâm Văn hóa du lịch cộng đồng',
+        lat: 16.1288,
+        lng: 107.9915,
+        gps: false,
+        text: 'Công trình dùng chung cho Tà Lang và Giàn Bí, khánh thành tháng 6/2025, là không gian sinh hoạt, trình diễn và trải nghiệm văn hóa Cơ Tu.',
+        images: [],
+        video: '',
+        audio: ''
+      },
+      {
+        id: 'gb1',
+        v: 'gianbi',
+        t: 0,
+        name: 'Nhà Gươl Giàn Bí',
+        lat: 16.1350,
+        lng: 107.9750,
+        gps: false,
+        text: 'Không gian kiến trúc truyền thống để du khách tham quan và thưởng thức các loại hình văn hóa Cơ Tu.',
+        images: [],
+        video: '',
+        audio: ''
+      },
+      {
+        id: 'gb2',
+        v: 'gianbi',
+        t: 1,
+        name: 'Cồng chiêng và múa tung tung da dá',
+        lat: 16.1362,
+        lng: 107.9735,
+        gps: false,
+        text: 'Tung tung là điệu múa của nam, da dá là của nữ, mô phỏng đời sống lao động và thể hiện lòng biết ơn. Nên liên hệ trước để biết lịch biểu diễn.',
+        images: [],
+        video: '',
+        audio: ''
+      },
+      {
+        id: 'gb3',
+        v: 'gianbi',
+        t: 2,
+        name: 'Sản phẩm đan lát, điêu khắc gỗ',
+        lat: 16.1338,
+        lng: 107.9765,
+        gps: false,
+        text: 'Đan lát và tạc tượng gỗ là các nghề thủ công được cộng đồng khôi phục cho du khách tìm hiểu, trải nghiệm.',
+        images: [],
+        video: '',
+        audio: ''
+      }
+
+      /* --- MẪU THÊM ĐỊA ĐIỂM MỚI (Sao chép khối dưới đây, đặt dấu phẩy sau khối trên và điền thông số GPS của bạn) ---
+      ,{
+        id: 'tl4',
+        v: 'talang',
+        t: 0,
+        name: 'Tên địa điểm mới',
+        lat: 16.155820,
+        lng: 107.994150,
+        gps: true,
+        text: 'Giới thiệu chi tiết về địa điểm...',
+        images: [],
+        video: '',
+        audio: ''
+      }
+      */
     ];
     /* ===== HẾT PHẦN CẬP NHẬT ===== */
 
@@ -1465,10 +1505,15 @@
     let sat = false;
     let base;
 
-    const createTileLayer = (layerName) =>
+    // Lớp nền bản đồ Google Maps tiếng Việt: 'm' = Bản đồ đường phố, 'y' = Vệ tinh kèm tên đường & địa danh
+    const createTileLayer = (mode) =>
       L.tileLayer(
-        `https://server.arcgisonline.com/ArcGIS/rest/services/${layerName}/MapServer/tile/{z}/{y}/{x}`,
-        { attribution: 'Tiles &copy; Esri', maxZoom: 18 }
+        `https://{s}.google.com/vt/lyrs=${mode}&hl=vi&x={x}&y={y}&z={z}`,
+        {
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: 'Bản đồ &copy; Google Maps',
+          maxZoom: 20
+        }
       );
 
     function initMap() {
@@ -1482,8 +1527,16 @@
         return false;
       }
       map = L.map('map').setView([16.132, 107.983], 14);
-      base = createTileLayer('World_Street_Map').addTo(map);
+      base = createTileLayer('m').addTo(map);
       layer = L.layerGroup().addTo(map);
+
+      // Khi đang bật chế độ chỉnh vị trí ghim, nhấp vào bất kỳ điểm nào trên bản đồ cũng hiện tọa độ GPS để sao chép
+      map.on('click', (e) => {
+        if (!editing) return;
+        const lat = +e.latlng.lat.toFixed(6);
+        const lng = +e.latlng.lng.toFixed(6);
+        $('coord').textContent = `Tọa độ điểm vừa nhấp: lat: ${lat}, lng: ${lng} (chép vào PLACES trong mã nguồn)`;
+      });
       return true;
     }
 
@@ -1495,7 +1548,13 @@
         btn.setAttribute('aria-selected', String(active));
       });
 
-      const items = PLACES.filter((p) => p.v === village && p.t === type);
+      const villagePlaces = PLACES.filter((p) => p.v === village);
+      const hasTempPins = villagePlaces.some((p) => !p.gps);
+      $('mapNote').textContent = hasTempPins
+        ? 'Tài nguyên du lịch văn hóa theo khoản 2 Điều 15 Luật Du lịch 2017. Vị trí ghim là tạm tính, cần khảo sát GPS.'
+        : 'Tài nguyên du lịch văn hóa theo khoản 2 Điều 15 Luật Du lịch 2017. Đã cập nhật tọa độ GPS khảo sát thực tế.';
+
+      const items = villagePlaces.filter((p) => p.t === type);
       current = null;
       $('rate').hidden = true;
 
@@ -1994,23 +2053,23 @@
       };
     });
 
-    // Đổi nền bản đồ đường phố / vệ tinh
+    // Đổi nền bản đồ Google Maps đường phố ('m') / vệ tinh kèm tên đường ('y')
     $('sat').onclick = () => {
       if (!map) return;
       map.removeLayer(base);
       sat = !sat;
-      base = createTileLayer(sat ? 'World_Imagery' : 'World_Street_Map').addTo(map);
+      base = createTileLayer(sat ? 'y' : 'm').addTo(map);
       $('sat').classList.toggle('on', sat);
       $('sat').setAttribute('aria-pressed', String(sat));
       $('sat').textContent = sat ? 'Đổi về bản đồ đường' : 'Đổi nền vệ tinh';
     };
 
-    // Bật/tắt chế độ kéo thả chỉnh vị trí ghim lấy tọa độ GPS
+    // Bật/tắt chế độ kéo thả hoặc nhấp bản đồ để lấy tọa độ GPS
     $('edit').onclick = () => {
       editing = !editing;
       $('edit').classList.toggle('on', editing);
       $('edit').setAttribute('aria-pressed', String(editing));
-      $('coord').textContent = editing ? 'Kéo ghim trên bản đồ để xem tọa độ mới.' : '';
+      $('coord').textContent = editing ? 'Kéo ghim hoặc nhấp vào vị trí trên bản đồ để lấy tọa độ GPS.' : '';
       draw();
     };
   </script>
