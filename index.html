@@ -1,0 +1,2018 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản đồ số Tà Lang – Giàn Bí</title>
+
+  <!-- Phông chữ tiếng Việt: Lora (tiêu đề) và Be Vietnam Pro (nội dung) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600;700&display=swap">
+
+  <!-- Thư viện bản đồ Leaflet -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <style>
+    /* Bảng màu cố định và phông chữ theo thiết kế đã duyệt */
+    :root {
+      color-scheme: light;
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --subtle: #F5F2EB;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --accent: #9A3412;
+      --border: #E7E5E4;
+      --font-heading: 'Lora', Georgia, serif;
+      --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      color: var(--ink);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      opacity: 0.85;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Khung bao chuẩn toàn trang */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Nhãn phân mục cỡ nhỏ phong cách tạp chí */
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    /* ===== PHẦN ĐẦU TRANG (TRANG MỞ ĐẦU) ===== */
+    header.hero {
+      padding: 36px 0 32px;
+    }
+
+    header.hero h1 {
+      font-size: clamp(28px, 4.4vw, 44px);
+      line-height: 1.22;
+      margin-bottom: 22px;
+      max-width: 24ch;
+    }
+
+    .video-box {
+      aspect-ratio: 16 / 9;
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .video-box > video,
+    .video-box > iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .video-placeholder {
+      padding: 20px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .hero-lead {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink);
+      max-width: 78ch;
+    }
+
+    /* ===== THANH CÔNG CỤ ĐIỀU HƯỚNG DÍNH TRÊN CÙNG ===== */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--bg);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 24px;
+    }
+
+    .site-nav button {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 15px 2px 13px;
+      cursor: pointer;
+    }
+
+    .site-nav button:hover {
+      color: var(--ink);
+    }
+
+    .site-nav button.on {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    /* ===== KHU VỰC NỘI DUNG CHÍNH ===== */
+    main {
+      padding: 32px 0 56px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    /* ===== MỤC GIỚI THIỆU ===== */
+    .about-card {
+      padding: 32px;
+    }
+
+    .about-card h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.28;
+      margin-bottom: 22px;
+    }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .fact-item {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+
+    .fact-value {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .fact-label {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .about-body {
+      max-width: 74ch;
+    }
+
+    .about-source {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .about-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    /* ===== MỤC BẢN ĐỒ SỐ ===== */
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .section-note {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .map-panel {
+      padding: 16px;
+    }
+
+    #map {
+      height: 480px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--subtle);
+      z-index: 1;
+    }
+
+    /* Thanh công cụ thao tác bản đồ */
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .coord-readout {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    /* Nhóm 3 nút loại tài nguyên đặt dưới bản đồ (theo Ảnh 1) */
+    .types-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .types-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .tabs button {
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      padding: 11px 14px;
+      background-color: var(--subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tabs button:hover {
+      border-color: var(--accent);
+    }
+
+    .tabs button.on {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ===== NÚT BẤM & Ô NHẬP LIỆU CHUẨN ===== */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--subtle);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      border-color: var(--accent);
+    }
+
+    .btn.on {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    /* ===== KHUNG CHI TIẾT ĐỊA ĐIỂM (CỘT PHẢI) ===== */
+    .detail-panel {
+      padding: 24px;
+    }
+
+    .prompt-text {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .place-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .place-pick-btn {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 14px;
+      background-color: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .place-pick-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .place-pick-arrow {
+      font-size: 13px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .detail-meta {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .detail-panel h3 {
+      font-size: 24px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .detail-desc {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .detail-location {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .detail-dir-row {
+      margin-bottom: 20px;
+    }
+
+    /* Khối tư liệu: Hình ảnh, Video, Ghi âm */
+    .media-group {
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .media-group h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .empty-box {
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .photo-grid img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Ảnh đầu tiên chiếm trọn hàng trên giống bố cục Ảnh 1 */
+    .photo-grid img:first-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 16 / 9;
+    }
+
+    .media-embed {
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: var(--subtle);
+    }
+
+    .media-embed iframe,
+    .media-embed video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .media-group audio {
+      width: 100%;
+      display: block;
+    }
+
+    /* ===== KHỐI ĐÁNH GIÁ TRẢI NGHIỆM ===== */
+    .rate-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .rate-section h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stars button {
+      font-family: var(--font-body);
+      font-size: 26px;
+      line-height: 1;
+      color: var(--border);
+      background: transparent;
+      border: 0;
+      padding: 2px 3px;
+      cursor: pointer;
+    }
+
+    .stars button.filled {
+      color: var(--accent);
+    }
+
+    .stars-caption {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input#rateName {
+      margin-bottom: 10px;
+    }
+
+    textarea#msg {
+      min-height: 84px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .rate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .rate-status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .review-summary {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-item {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .review-author {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .review-stars {
+      color: var(--accent);
+      font-size: 14px;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .review-text {
+      color: var(--ink);
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Tooltip của Leaflet đồng bộ phông chữ và bảng màu */
+    .leaflet-tooltip {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: none;
+      padding: 4px 8px;
+    }
+
+    /* ===== KHU VỰC GÓP Ý, CHIA SẺ CÂU CHUYỆN & KHUNG ĐÃ DUYỆT ===== */
+    .share-band {
+      background-color: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 48px 0 56px;
+    }
+
+    .share-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .share-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 28px 28px 24px;
+    }
+
+    .share-card h2 {
+      font-size: 22px;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .share-intro {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .field textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .share-submit {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 15px;
+      margin-top: 4px;
+    }
+
+    .share-status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    /* Khung nhỏ hiển thị đánh giá và câu chuyện đã duyệt */
+    .community-box {
+      margin-top: 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+
+    .community-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .community-head h3 {
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .community-count {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .btn-more {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-more:hover {
+      border-color: var(--accent);
+    }
+
+    .community-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .fb-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .fb-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 10px;
+      margin-bottom: 3px;
+    }
+
+    .fb-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .fb-topic {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .fb-stars {
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .fb-kind {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .fb-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .fb-body-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .community-empty {
+      font-size: 14px;
+      color: var(--muted);
+      padding: 8px 0;
+    }
+
+    /* Hộp thoại Xem thêm đánh giá & câu chuyện */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background-color: rgba(28, 25, 23, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .modal-head h3 {
+      font-size: 20px;
+    }
+
+    .modal-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-filters button {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--subtle);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .modal-filters button.on {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ===== CHÂN TRANG 4 CỘT NỀN ĐEN THAN (#1C1917) ===== */
+    footer.site-footer {
+      background-color: var(--ink);
+      color: var(--bg);
+      border-top: 3px solid var(--accent);
+      padding: 44px 0 28px;
+      font-size: 14px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1.2fr 1fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--muted);
+    }
+
+    .footer-brand-title {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--bg);
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--bg);
+      margin: 0 0 12px;
+    }
+
+    .footer-desc {
+      color: var(--border);
+      font-size: 14px;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .footer-links,
+    .footer-contact {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links button,
+    .footer-links a,
+    .footer-contact a {
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--border);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .footer-links button:hover,
+    .footer-links a:hover,
+    .footer-contact a:hover {
+      color: var(--bg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-contact li {
+      color: var(--border);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .footer-contact-label {
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .social-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border: 1px solid var(--muted);
+      border-radius: 6px;
+      color: var(--bg);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .social-link:hover {
+      border-color: var(--accent);
+      background-color: var(--accent);
+      color: #FFFFFF;
+      opacity: 1;
+    }
+
+    .social-note {
+      font-size: 12px;
+      color: var(--border);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      text-align: center;
+      color: var(--border);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .footer-bottom-sub {
+      margin-top: 4px;
+      color: var(--bg);
+      font-weight: 500;
+    }
+
+    /* ===== CO GIÃN TRÊN ĐIỆN THOẠI & MÀN HÌNH NHỎ ===== */
+    @media (max-width: 860px) {
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+
+      #map {
+        height: 360px;
+      }
+
+      .facts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-card,
+      .detail-panel,
+      .share-card {
+        padding: 20px;
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      header.hero {
+        padding: 24px 0 22px;
+      }
+
+      .site-nav-inner {
+        gap: 2px 16px;
+      }
+
+      .site-nav button {
+        font-size: 14px;
+        padding: 12px 2px 10px;
+      }
+
+      .photo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Trang mở đầu: Tiêu đề, Video giới thiệu và Đoạn văn giới thiệu -->
+  <header class="hero">
+    <div class="container">
+      <span class="kicker">Tổ dân phố Tà Lang – Giàn Bí · Phường Hải Vân, TP. Đà Nẵng</span>
+      <h1>Tà Lang – Giàn Bí, làng Cơ Tu bên sông Cu Đê</h1>
+      <div class="video-box" id="intro"></div>
+      <p class="hero-lead">
+        Tà Lang và Giàn Bí trước đây là hai thôn của xã Hòa Bắc, huyện Hòa Vang, nay là tổ dân phố Tà Lang – Giàn Bí, phường Hải Vân, TP. Đà Nẵng. Đây là nơi sinh sống của đồng bào Cơ Tu với nhà Gươl, nghề dệt thổ cẩm, đan lát, tiếng cồng chiêng và điệu múa tung tung da dá.
+      </p>
+    </div>
+  </header>
+
+  <!-- Thanh công cụ chính gồm 3 mục lớn -->
+  <nav class="site-nav" aria-label="Điều hướng chính">
+    <div class="container site-nav-inner">
+      <button type="button" data-p="about" class="on" aria-current="page">Giới thiệu</button>
+      <button type="button" data-p="talang">Bản đồ số Tà Lang</button>
+      <button type="button" data-p="gianbi">Bản đồ số Giàn Bí</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+
+      <!-- Mục 1: Giới thiệu thôn Tà Lang và Giàn Bí -->
+      <section id="about" class="card about-card" aria-labelledby="about-heading">
+        <span class="kicker">Tổng quan địa phương</span>
+        <h2 id="about-heading">Thôn Tà Lang và Giàn Bí</h2>
+
+        <div class="facts-grid">
+          <div class="fact-item">
+            <div class="fact-value">286 hộ · 984 người</div>
+            <div class="fact-label">Đồng bào Cơ Tu sinh sống (số liệu công bố tháng 11/2026)</div>
+          </div>
+          <div class="fact-item">
+            <div class="fact-value">6.250 m²</div>
+            <div class="fact-label">Trung tâm Văn hóa du lịch cộng đồng, khánh thành tháng 6/2025</div>
+          </div>
+          <div class="fact-item">
+            <div class="fact-value">14–15/11/2026</div>
+            <div class="fact-label">Tổ chức “Phiên chợ Cơ Tu – Hương sắc núi rừng”</div>
+          </div>
+        </div>
+
+        <div class="about-body">
+          <p>Theo số liệu báo chí công bố tháng 11/2026, tổ dân phố có 286 hộ với 984 nhân khẩu là đồng bào Cơ Tu.</p>
+          <p>Trung tâm Văn hóa du lịch cộng đồng Tà Lang – Giàn Bí khánh thành tháng 6/2025, diện tích 6.250 m², kinh phí gần 15 tỷ đồng. Ngày 14–15/11/2026, nơi đây tổ chức “Phiên chợ Cơ Tu – Hương sắc núi rừng”.</p>
+          <p>Cộng đồng đã lập hợp tác xã du lịch sinh thái và các câu lạc bộ bảo tồn văn hóa.</p>
+        </div>
+
+        <div class="about-actions">
+          <button type="button" class="btn btn-primary" data-jump="talang">Xem bản đồ số Tà Lang</button>
+          <button type="button" class="btn" data-jump="gianbi">Xem bản đồ số Giàn Bí</button>
+        </div>
+
+        <p class="about-source">
+          Nguồn:
+          <a href="https://www.vietnamplus.vn/phien-cho-co-tu-lan-toa-ban-sac-van-hoa-viet-nam-den-du-khach-quoc-te-post1148808.vnp" target="_blank" rel="noopener">VietnamPlus</a>,
+          <a href="https://baodanang.vn/khanh-thanh-trung-tam-van-hoa-du-lich-cong-dong-ta-lang-gian-bi-3162590.html" target="_blank" rel="noopener">Báo Đà Nẵng</a>,
+          <a href="https://tienphong.vn/don-tour-ben-khung-det-post1832874.tpo" target="_blank" rel="noopener">Tiền Phong</a>.
+        </p>
+      </section>
+
+      <!-- Mục 2 & 3: Bản đồ số thôn Tà Lang và thôn Giàn Bí -->
+      <section id="mapsec" hidden aria-labelledby="vname">
+        <div class="section-head">
+          <span class="kicker">Khám phá tương tác</span>
+          <h2 id="vname"></h2>
+          <p class="section-note">Tài nguyên du lịch văn hóa theo khoản 2 Điều 15 Luật Du lịch 2017. Vị trí ghim là tạm tính, cần khảo sát GPS.</p>
+        </div>
+
+        <div class="map-layout">
+          <!-- Cột trái: Bản đồ GIS + Công cụ bản đồ + 3 loại hình tài nguyên -->
+          <div class="card map-panel">
+            <div id="map" role="region" aria-label="Bản đồ tương tác tài nguyên du lịch văn hóa"></div>
+
+            <div class="map-controls">
+              <button type="button" class="btn" id="sat" aria-pressed="false">Đổi nền vệ tinh</button>
+              <button type="button" class="btn" id="edit" aria-pressed="false">Chỉnh vị trí ghim</button>
+            </div>
+            <div class="coord-readout" id="coord" aria-live="polite"></div>
+
+            <div class="types-block">
+              <div class="types-label">Loại tài nguyên du lịch văn hóa</div>
+              <div class="tabs" id="types" role="tablist" aria-label="Phân loại tài nguyên du lịch văn hóa"></div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Chi tiết địa điểm & Đánh giá trải nghiệm -->
+          <div class="card detail-panel">
+            <div id="info"></div>
+
+            <div id="rate" class="rate-section" hidden>
+              <h3>Đánh giá trải nghiệm</h3>
+              <div class="stars-row">
+                <div class="stars" id="stars" role="group" aria-label="Chọn mức độ hài lòng từ 1 đến 5 sao"></div>
+                <span class="stars-caption" id="starCaption">Chưa chọn số sao</span>
+              </div>
+              <input type="text" id="rateName" placeholder="Tên của bạn (không bắt buộc)" aria-label="Tên người đánh giá">
+              <textarea id="msg" placeholder="Chia sẻ cảm nhận hoặc góp ý của bạn về địa điểm này" aria-label="Lời nhắn"></textarea>
+              <div class="rate-actions">
+                <button type="button" class="btn btn-primary" id="send">Gửi đánh giá</button>
+                <span class="rate-status" id="status" aria-live="polite"></span>
+              </div>
+              <div id="list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Khu vực Góp ý, chia sẻ câu chuyện và khung nhỏ hiển thị nội dung đã duyệt -->
+  <section id="share-section" class="share-band" aria-labelledby="share-heading">
+    <div class="container">
+      <div class="share-wrap">
+        <div class="share-card">
+          <h2 id="share-heading">Góp ý &amp; chia sẻ câu chuyện</h2>
+          <p class="share-intro">Nội dung bạn gửi sẽ được chuyển về hệ thống để quản trị viên duyệt trước khi hiển thị.</p>
+
+          <form id="storyForm" novalidate>
+            <div class="field">
+              <label for="storyName">Họ và tên</label>
+              <input type="text" id="storyName" placeholder="Nhập họ và tên của bạn" required>
+            </div>
+
+            <div class="field">
+              <label for="storyEmail">Email liên hệ</label>
+              <input type="email" id="storyEmail" placeholder="example@gmail.com" required>
+            </div>
+
+            <div class="field">
+              <label for="storyTopic">Địa điểm hoặc nét văn hóa bạn muốn chia sẻ</label>
+              <input type="text" id="storyTopic" placeholder="Ví dụ: Nhà Gươl Tà Lang, nghề dệt thổ cẩm, múa tung tung da dá">
+            </div>
+
+            <div class="field">
+              <label for="storyBody">Câu chuyện hoặc tư liệu bạn muốn chia sẻ</label>
+              <textarea id="storyBody" placeholder="Nội dung chia sẻ..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary share-submit" id="storySubmitBtn">Chia sẻ câu chuyện</button>
+            <div class="share-status" id="storyStatus" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <!-- Khung nhỏ hiển thị đánh giá và câu chuyện đã được duyệt -->
+        <div class="community-box" aria-labelledby="community-heading">
+          <div class="community-head">
+            <h3 id="community-heading">
+              Đánh giá &amp; câu chuyện đã duyệt <span class="community-count" id="communityCount">(0)</span>
+            </h3>
+            <button type="button" class="btn-more" id="openMoreBtn">Xem thêm</button>
+          </div>
+          <div class="community-scroll" id="communityPreview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hộp thoại Xem thêm toàn bộ đánh giá và câu chuyện đã duyệt -->
+  <div id="communityModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="modalTitle">Đánh giá và câu chuyện đã duyệt</h3>
+        <button type="button" class="btn" id="closeModalBtn">Đóng</button>
+      </div>
+      <div class="modal-filters" id="modalFilters" role="tablist" aria-label="Lọc nội dung đã duyệt">
+        <button type="button" data-filter="all" class="on">Tất cả</button>
+        <button type="button" data-filter="review">Đánh giá địa điểm</button>
+        <button type="button" data-filter="story">Câu chuyện chia sẻ</button>
+      </div>
+      <div class="modal-body" id="modalList"></div>
+    </div>
+  </div>
+
+  <!-- Chân trang 4 cột theo bảng màu cố định -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand-title">Bản đồ số Tà Lang – Giàn Bí</div>
+          <p class="footer-desc">Khám phá tài nguyên du lịch văn hóa người Cơ Tu tại phường Hải Vân, TP. Đà Nẵng.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Liên kết nhanh</h4>
+          <ul class="footer-links">
+            <li><button type="button" data-footer-nav="top">Trang đầu</button></li>
+            <li><button type="button" data-footer-nav="about">Giới thiệu</button></li>
+            <li><button type="button" data-footer-nav="talang">Bản đồ số Tà Lang</button></li>
+            <li><button type="button" data-footer-nav="gianbi">Bản đồ số Giàn Bí</button></li>
+            <li><button type="button" data-footer-nav="share">Góp ý &amp; chia sẻ</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Liên hệ</h4>
+          <ul class="footer-contact">
+            <li><span class="footer-contact-label">Email:</span> <a href="mailto:phanquangnhan0309@gmail.com">phanquangnhan0309@gmail.com</a></li>
+            <li><span class="footer-contact-label">Điện thoại:</span> <a href="tel:0847616568">0847616568</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Mạng xã hội</h4>
+          <div class="social-list" id="socialList"></div>
+          <div class="social-note" id="socialNote" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>Bản đồ số tài nguyên du lịch văn hóa của người Cơ Tu phục vụ phát triển du lịch cộng đồng tại thôn Tà Lang và Giàn Bí, thành phố Đà Nẵng.</div>
+        <div class="footer-bottom-sub">Đề tài nghiên cứu khoa học của học sinh sư phạm Đà Nẵng</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ===== PHẦN BẠN CẬP NHẬT ===== */
+    const INTRO_VIDEO = ''; // Ví dụ: 'media/gioi-thieu.mp4' hoặc 'https://www.youtube.com/embed/MA_VIDEO'
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzdB4_AqUYtnVNX11Yzu6E81d0I4734rQA_Z-ANhv-4ayK4_0Iehl8e-JEY1PZFyB-Y/exec'; // Dán đường dẫn Web App Google Apps Script vào đây để nhận & duyệt đánh giá, câu chuyện
+    const SOCIAL_LINKS = [
+      { label: 'Facebook', url: '' }, // Dán đường dẫn Facebook của bạn vào url
+      { label: 'YouTube', url: '' },  // Dán đường dẫn YouTube của bạn vào url
+      { label: 'TikTok', url: '' }    // Dán đường dẫn TikTok của bạn vào url
+    ];
+    // Danh sách phản hồi đã duyệt lưu tĩnh dự phòng (tự động gộp với dữ liệu đã duyệt từ Google Sheets)
+    // Mẫu: { kind: 'review', placeId: 'tl1', topic: 'Nhà Gươl Tà Lang', name: 'Nguyễn Văn A', stars: 5, message: '...' }
+    const APPROVED_FEEDBACK = [];
+    const CENTER = 'Trung tâm Văn hóa du lịch cộng đồng Tà Lang - Giàn Bí, Đà Nẵng';
+    const TYPES = [
+      'Di tích, kiến trúc',
+      'Văn hóa truyền thống, lễ hội, văn nghệ dân gian',
+      'Công trình lao động sáng tạo'
+    ];
+    const VILLAGES = {
+      talang: 'Thôn Tà Lang',
+      gianbi: 'Thôn Giàn Bí'
+    };
+
+    // gps: true khi đã đo tọa độ thực tế; images: ['media/a.jpg'], video, audio: đường dẫn tệp
+    const P = (id, v, t, name, lat, lng, text) => ({
+      id,
+      v,
+      t,
+      name,
+      lat,
+      lng,
+      text,
+      gps: false,
+      images: [],
+      video: '',
+      audio: ''
+    });
+
+    const PLACES = [
+      P(
+        'tl1',
+        'talang',
+        0,
+        'Nhà Gươl Tà Lang',
+        16.1300,
+        107.9900,
+        'Gươl là nhà làng, biểu tượng gắn kết cộng đồng Cơ Tu, nơi sinh hoạt, đón khách, trưng bày sản phẩm nghề truyền thống trong các dịp lễ, Tết.'
+      ),
+      P(
+        'tl2',
+        'talang',
+        1,
+        'Nghề dệt thổ cẩm',
+        16.1312,
+        107.9885,
+        'Nghề truyền thống được phụ nữ Cơ Tu khôi phục. Nghệ nhân Nguyễn Thị Mai ở Tà Lang là một trong những người giữ nghề. Du khách có thể xem và tìm hiểu cách dệt hoa văn.'
+      ),
+      P(
+        'tl3',
+        'talang',
+        2,
+        'Trung tâm Văn hóa du lịch cộng đồng',
+        16.1288,
+        107.9915,
+        'Công trình dùng chung cho Tà Lang và Giàn Bí, khánh thành tháng 6/2025, là không gian sinh hoạt, trình diễn và trải nghiệm văn hóa Cơ Tu.'
+      ),
+      P(
+        'gb1',
+        'gianbi',
+        0,
+        'Nhà Gươl Giàn Bí',
+        16.1350,
+        107.9750,
+        'Không gian kiến trúc truyền thống để du khách tham quan và thưởng thức các loại hình văn hóa Cơ Tu.'
+      ),
+      P(
+        'gb2',
+        'gianbi',
+        1,
+        'Cồng chiêng và múa tung tung da dá',
+        16.1362,
+        107.9735,
+        'Tung tung là điệu múa của nam, da dá là của nữ, mô phỏng đời sống lao động và thể hiện lòng biết ơn. Nên liên hệ trước để biết lịch biểu diễn.'
+      ),
+      P(
+        'gb3',
+        'gianbi',
+        2,
+        'Sản phẩm đan lát, điêu khắc gỗ',
+        16.1338,
+        107.9765,
+        'Đan lát và tạc tượng gỗ là các nghề thủ công được cộng đồng khôi phục cho du khách tìm hiểu, trải nghiệm.'
+      )
+    ];
+    /* ===== HẾT PHẦN CẬP NHẬT ===== */
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text || '' }, props);
+
+    // Tạo phần tử video (YouTube/Google Drive iframe hoặc tệp video trực tiếp)
+    function createMedia(src) {
+      if (/youtube|youtu\.be|drive\.google/.test(src)) {
+        return el('iframe', '', { src, allowFullscreen: true, title: 'Video giới thiệu' });
+      }
+      return el('video', '', { src, controls: true });
+    }
+
+    // Hiển thị video mở đầu hoặc thông báo chờ cập nhật
+    $('intro').append(
+      INTRO_VIDEO
+        ? createMedia(INTRO_VIDEO)
+        : el('p', 'Video giới thiệu đang được cập nhật', { className: 'video-placeholder' })
+    );
+
+    let map;
+    let layer;
+    let village;
+    let type = 0;
+    let current = null;
+    let stars = 0;
+    let editing = false;
+    let sat = false;
+    let base;
+
+    const createTileLayer = (layerName) =>
+      L.tileLayer(
+        `https://server.arcgisonline.com/ArcGIS/rest/services/${layerName}/MapServer/tile/{z}/{y}/{x}`,
+        { attribution: 'Tiles &copy; Esri', maxZoom: 18 }
+      );
+
+    function initMap() {
+      if (map) return true;
+      if (!window.L) {
+        $('map').replaceChildren(
+          el('p', 'Không tải được bản đồ. Hãy kiểm tra kết nối mạng rồi mở lại trang.', {
+            className: 'video-placeholder'
+          })
+        );
+        return false;
+      }
+      map = L.map('map').setView([16.132, 107.983], 14);
+      base = createTileLayer('World_Street_Map').addTo(map);
+      layer = L.layerGroup().addTo(map);
+      return true;
+    }
+
+    // Vẽ danh sách địa điểm và các điểm ghim trên bản đồ theo thôn + loại tài nguyên
+    function draw() {
+      [...$('types').children].forEach((btn, idx) => {
+        const active = idx === type;
+        btn.className = active ? 'on' : '';
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      const items = PLACES.filter((p) => p.v === village && p.t === type);
+      current = null;
+      $('rate').hidden = true;
+
+      const picker = el('div', '', { className: 'place-picker' });
+      items.forEach((p) => {
+        const btn = el('button', '', {
+          type: 'button',
+          className: 'place-pick-btn',
+          onclick: () => show(p)
+        });
+        btn.append(
+          el('span', p.name),
+          el('span', 'Xem chi tiết', { className: 'place-pick-arrow' })
+        );
+        picker.append(btn);
+      });
+
+      $('info').replaceChildren(
+        el('p', 'Nhấn vào ghim trên bản đồ hoặc chọn địa điểm dưới đây để xem thông tin chi tiết:', {
+          className: 'prompt-text'
+        }),
+        picker
+      );
+
+      if (!initMap()) return;
+      map.invalidateSize();
+      layer.clearLayers();
+
+      items.forEach((p) => {
+        const circlePin = L.circleMarker([p.lat, p.lng], {
+          radius: 10,
+          color: '#FFFFFF',
+          weight: 2,
+          fillColor: '#9A3412',
+          fillOpacity: 1
+        });
+
+        const pin = editing
+          ? L.marker([p.lat, p.lng], { draggable: true })
+          : circlePin;
+
+        pin
+          .bindTooltip(p.name, { direction: 'top', offset: [0, -10] })
+          .on('click', () => show(p))
+          .on('dragend', (e) => {
+            const c = e.target.getLatLng();
+            p.lat = +c.lat.toFixed(6);
+            p.lng = +c.lng.toFixed(6);
+            $('coord').textContent = `${p.name}: ${p.lat}, ${p.lng} (chép tọa độ này vào mã nguồn)`;
+          })
+          .addTo(layer);
+      });
+
+      if (items.length === 1) {
+        map.setView([items[0].lat, items[0].lng], 15);
+      } else if (items.length > 1) {
+        const bounds = L.latLngBounds(items.map((p) => [p.lat, p.lng]));
+        map.fitBounds(bounds.pad(0.25), { maxZoom: 15 });
+      }
+    }
+
+    // Hiển thị chi tiết một địa điểm khi người dùng nhấn vào ghim hoặc nút chọn
+    function show(p) {
+      current = p;
+      stars = 0;
+      paintStars();
+      $('rateName').value = '';
+      $('msg').value = '';
+      $('status').textContent = '';
+
+      const box = $('info');
+      const dest = p.gps ? `${p.lat},${p.lng}` : CENTER;
+      const dirHref = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest);
+
+      const dirRow = el('div', '', { className: 'detail-dir-row' });
+      dirRow.append(
+        el('a', p.gps ? 'Chỉ đường đến đây' : 'Chỉ đường đến Trung tâm cộng đồng', {
+          className: 'btn btn-primary',
+          target: '_blank',
+          rel: 'noopener',
+          href: dirHref
+        })
+      );
+
+      // Khối Hình ảnh
+      const imgGroup = el('div', '', { className: 'media-group' });
+      imgGroup.append(el('h4', 'Hình ảnh'));
+      if (p.images.length) {
+        const grid = el('div', '', { className: 'photo-grid' });
+        p.images.forEach((src) => grid.append(el('img', '', { src, alt: p.name })));
+        imgGroup.append(grid);
+      } else {
+        imgGroup.append(el('div', 'Chưa có ảnh.', { className: 'empty-box' }));
+      }
+
+      // Khối Video
+      const vidGroup = el('div', '', { className: 'media-group' });
+      vidGroup.append(el('h4', 'Video'));
+      if (p.video) {
+        const embedWrap = el('div', '', { className: 'media-embed' });
+        embedWrap.append(createMedia(p.video));
+        vidGroup.append(embedWrap);
+      } else {
+        vidGroup.append(el('div', 'Chưa có video.', { className: 'empty-box' }));
+      }
+
+      // Khối Ghi âm phỏng vấn
+      const audioGroup = el('div', '', { className: 'media-group' });
+      audioGroup.append(el('h4', 'Ghi âm phỏng vấn'));
+      if (p.audio) {
+        audioGroup.append(el('audio', '', { src: p.audio, controls: true }));
+      } else {
+        audioGroup.append(el('div', 'Chưa có bản ghi âm.', { className: 'empty-box' }));
+      }
+
+      box.replaceChildren(
+        el('div', `${VILLAGES[p.v]} · ${TYPES[p.t]}`, { className: 'detail-meta' }),
+        el('h3', p.name),
+        el('p', p.text, { className: 'detail-desc' }),
+        el(
+          'p',
+          p.gps ? `Tọa độ GPS: ${p.lat}, ${p.lng}` : 'Vị trí: phường Hải Vân, TP. Đà Nẵng (ghim tạm tính)',
+          { className: 'detail-location' }
+        ),
+        dirRow,
+        imgGroup,
+        vidGroup,
+        audioGroup
+      );
+
+      if (map) {
+        map.panTo([p.lat, p.lng]);
+      }
+
+      $('rate').hidden = false;
+      renderReviews();
+    }
+
+    // Hệ thống chọn sao cho mục đánh giá trải nghiệm
+    function paintStars() {
+      [...$('stars').children].forEach((btn, i) => {
+        const filled = i < stars;
+        btn.textContent = filled ? '★' : '☆';
+        btn.className = filled ? 'filled' : '';
+      });
+      $('starCaption').textContent = stars ? `Bạn chọn ${stars}/5 sao` : 'Chưa chọn số sao';
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      $('stars').append(
+        el('button', '☆', {
+          type: 'button',
+          ariaLabel: `${i} sao`,
+          onclick: () => {
+            stars = i;
+            paintStars();
+          }
+        })
+      );
+    }
+
+    let approvedItems = [...APPROVED_FEEDBACK];
+    let modalFilter = 'all';
+
+    // Tạo một thẻ đánh giá / câu chuyện theo đúng thứ tự: Tên -> Số sao -> Nội dung
+    function buildFeedbackCard(item, clampText) {
+      const card = el('div', '', { className: 'fb-card' });
+
+      const top = el('div', '', { className: 'fb-top' });
+      top.append(el('span', item.name || 'Khách tham quan', { className: 'fb-name' }));
+      if (item.topic) {
+        top.append(el('span', item.topic, { className: 'fb-topic' }));
+      }
+      card.append(top);
+
+      if (item.stars && Number(item.stars) > 0) {
+        const s = Math.max(1, Math.min(5, Number(item.stars)));
+        card.append(el('div', '★'.repeat(s) + '☆'.repeat(5 - s), { className: 'fb-stars' }));
+      } else {
+        card.append(el('div', 'Chia sẻ câu chuyện', { className: 'fb-kind' }));
+      }
+
+      if (item.message) {
+        card.append(
+          el('p', item.message, {
+            className: clampText ? 'fb-body fb-body-clamp' : 'fb-body'
+          })
+        );
+      }
+      return card;
+    }
+
+    // Hiển thị các đánh giá đã duyệt của riêng địa điểm đang mở trên bản đồ
+    function renderReviews() {
+      if (!current) return;
+      const records = approvedItems.filter((item) => item.kind === 'review' && item.placeId === current.id);
+      const summaryText = records.length
+        ? `Trung bình ${(records.reduce((sum, item) => sum + Number(item.stars || 0), 0) / records.length).toFixed(1)}/5 (${records.length} đánh giá đã duyệt)`
+        : 'Chưa có đánh giá đã duyệt cho địa điểm này.';
+
+      const listWrap = el('div', '', { className: 'review-list' });
+      records.forEach((item) => {
+        const card = el('div', '', { className: 'review-item' });
+        card.append(el('div', item.name || 'Khách tham quan', { className: 'review-author' }));
+        const s = Math.max(1, Math.min(5, Number(item.stars || 0)));
+        card.append(el('div', '★'.repeat(s) + '☆'.repeat(5 - s), { className: 'review-stars' }));
+        if (item.message) {
+          card.append(el('p', item.message, { className: 'review-text' }));
+        }
+        listWrap.append(card);
+      });
+
+      $('list').replaceChildren(
+        el('p', summaryText, { className: 'review-summary' }),
+        listWrap
+      );
+    }
+
+    // Hiển thị khung nhỏ các đánh giá và câu chuyện đã duyệt ở dưới biểu mẫu
+    function renderCommunityPreview() {
+      $('communityCount').textContent = `(${approvedItems.length})`;
+      if (!approvedItems.length) {
+        $('communityPreview').replaceChildren(
+          el('p', 'Chưa có đánh giá hoặc câu chuyện nào được duyệt hiển thị.', {
+            className: 'community-empty'
+          })
+        );
+        return;
+      }
+
+      const nodes = approvedItems.map((item) => buildFeedbackCard(item, true));
+      $('communityPreview').replaceChildren(...nodes);
+    }
+
+    // Hiển thị danh sách đầy đủ trong hộp thoại Xem thêm
+    function renderCommunityModal() {
+      const filtered = approvedItems.filter((item) => {
+        if (modalFilter === 'all') return true;
+        return item.kind === modalFilter;
+      });
+
+      if (!filtered.length) {
+        $('modalList').replaceChildren(
+          el('p', 'Chưa có nội dung phù hợp được duyệt hiển thị.', {
+            className: 'community-empty'
+          })
+        );
+        return;
+      }
+
+      const nodes = filtered.map((item) => buildFeedbackCard(item, false));
+      $('modalList').replaceChildren(...nodes);
+    }
+
+    // Tải danh sách phản hồi đã duyệt từ Google Sheets (Apps Script Web App)
+    async function fetchApprovedFeedback() {
+      if (!SHEET_API_URL) {
+        approvedItems = [...APPROVED_FEEDBACK];
+        renderCommunityPreview();
+        renderReviews();
+        return;
+      }
+
+      try {
+        const res = await fetch(SHEET_API_URL, { method: 'GET' });
+        if (!res.ok) throw new Error('Không tải được dữ liệu');
+        const data = await res.json();
+        const remote = Array.isArray(data.items) ? data.items : [];
+        approvedItems = [...remote, ...APPROVED_FEEDBACK];
+      } catch {
+        approvedItems = [...APPROVED_FEEDBACK];
+      }
+      renderCommunityPreview();
+      renderReviews();
+    }
+
+    // Gửi đánh giá hoặc câu chuyện về máy chủ Google Sheets ở trạng thái chờ duyệt
+    async function submitToSheet(payload) {
+      if (!SHEET_API_URL) {
+        return {
+          ok: true,
+          offline: true,
+          message: 'Đã ghi nhận biểu mẫu. Hãy dán đường dẫn Google Apps Script vào SHEET_API_URL để gửi về Google Sheets duyệt thật.'
+        };
+      }
+
+      // Dùng text/plain để tránh lỗi CORS preflight với Google Apps Script
+      const res = await fetch(SHEET_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Gửi thất bại');
+      try {
+        const data = await res.json();
+        if (data && data.ok === false) {
+          throw new Error(data.error || 'Gửi thất bại');
+        }
+      } catch (err) {
+        if (err && err.message && err.message !== 'Unexpected end of JSON input') {
+          throw err;
+        }
+      }
+      return {
+        ok: true,
+        offline: false,
+        message: 'Đã gửi về máy chủ. Nội dung sẽ hiển thị sau khi quản trị viên kiểm duyệt.'
+      };
+    }
+
+    // Gửi đánh giá trải nghiệm ở khung bản đồ
+    $('send').onclick = async () => {
+      if (!current) return;
+      if (!stars) {
+        $('status').textContent = 'Hãy chọn số sao trước khi gửi.';
+        return;
+      }
+
+      const sendBtn = $('send');
+      sendBtn.disabled = true;
+      $('status').textContent = 'Đang gửi đánh giá...';
+
+      try {
+        const result = await submitToSheet({
+          kind: 'review',
+          placeId: current.id,
+          topic: current.name,
+          name: $('rateName').value.trim() || 'Khách tham quan',
+          email: '',
+          stars,
+          message: $('msg').value.trim()
+        });
+        $('status').textContent = result.message;
+        $('rateName').value = '';
+        $('msg').value = '';
+        stars = 0;
+        paintStars();
+      } catch {
+        $('status').textContent = 'Không thể gửi đánh giá lúc này. Vui lòng thử lại sau.';
+      } finally {
+        sendBtn.disabled = false;
+      }
+    };
+
+    // Gửi biểu mẫu Góp ý & chia sẻ câu chuyện ở cuối trang
+    $('storyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('storyName').value.trim();
+      const email = $('storyEmail').value.trim();
+      const topic = $('storyTopic').value.trim();
+      const body = $('storyBody').value.trim();
+
+      if (!name || !email || !body) {
+        $('storyStatus').textContent = 'Vui lòng nhập đầy đủ họ tên, email liên hệ và nội dung chia sẻ.';
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        $('storyStatus').textContent = 'Địa chỉ email chưa đúng định dạng.';
+        return;
+      }
+
+      const submitBtn = $('storySubmitBtn');
+      submitBtn.disabled = true;
+      $('storyStatus').textContent = 'Đang gửi nội dung...';
+
+      try {
+        const result = await submitToSheet({
+          kind: 'story',
+          placeId: '',
+          topic: topic || 'Tà Lang – Giàn Bí',
+          name,
+          email,
+          stars: 0,
+          message: body
+        });
+        $('storyStatus').textContent = result.message;
+        $('storyForm').reset();
+      } catch {
+        $('storyStatus').textContent = 'Không thể gửi lúc này. Vui lòng kiểm tra kết nối mạng và thử lại.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Mở / đóng hộp thoại Xem thêm đánh giá & câu chuyện
+    function toggleModal(open) {
+      $('communityModal').hidden = !open;
+      if (open) {
+        renderCommunityModal();
+      }
+    }
+
+    $('openMoreBtn').onclick = () => toggleModal(true);
+    $('closeModalBtn').onclick = () => toggleModal(false);
+    $('communityModal').addEventListener('click', (e) => {
+      if (e.target === $('communityModal')) toggleModal(false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('communityModal').hidden) toggleModal(false);
+    });
+
+    $('modalFilters').querySelectorAll('button').forEach((btn) => {
+      btn.onclick = () => {
+        modalFilter = btn.dataset.filter;
+        $('modalFilters').querySelectorAll('button').forEach((b) => {
+          b.className = b === btn ? 'on' : '';
+        });
+        renderCommunityModal();
+      };
+    });
+
+    // Tạo danh sách nút mạng xã hội ở chân trang
+    SOCIAL_LINKS.forEach((item) => {
+      const link = el('a', item.label, {
+        className: 'social-link',
+        href: item.url || '#social-pending'
+      });
+      if (item.url) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+      } else {
+        link.onclick = (e) => {
+          e.preventDefault();
+          $('socialNote').textContent = `Liên kết ${item.label} đang được cập nhật.`;
+        };
+      }
+      $('socialList').append(link);
+    });
+
+    // Điều hướng từ các liên kết nhanh ở chân trang
+    document.querySelectorAll('[data-footer-nav]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.footerNav;
+        if (target === 'top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (target === 'share') {
+          $('share-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          openSection(target);
+          const elTarget = target === 'about' ? $('about') : $('mapsec');
+          elTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+    });
+
+    // Tải các phản hồi đã duyệt ngay khi mở trang
+    fetchApprovedFeedback();
+
+    // Tạo 3 nút loại hình tài nguyên theo Luật Du lịch 2017
+    TYPES.forEach((label, idx) => {
+      $('types').append(
+        el('button', label, {
+          type: 'button',
+          role: 'tab',
+          ariaSelected: idx === 0 ? 'true' : 'false',
+          onclick: () => {
+            type = idx;
+            draw();
+          }
+        })
+      );
+    });
+
+    // Hàm chuyển mục trên thanh điều hướng chính
+    function openSection(key) {
+      document.querySelectorAll('.site-nav button').forEach((btn) => {
+        const isCurrent = btn.dataset.p === key;
+        btn.className = isCurrent ? 'on' : '';
+        if (isCurrent) {
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+
+      const isAbout = key === 'about';
+      $('about').hidden = !isAbout;
+      $('mapsec').hidden = isAbout;
+
+      if (!isAbout) {
+        village = key;
+        type = 0;
+        $('vname').textContent = 'Bản đồ số ' + VILLAGES[key];
+        draw();
+      }
+    }
+
+    document.querySelectorAll('.site-nav button').forEach((btn) => {
+      btn.onclick = () => openSection(btn.dataset.p);
+    });
+
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.onclick = () => {
+        openSection(btn.dataset.jump);
+        $('mapsec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+
+    // Đổi nền bản đồ đường phố / vệ tinh
+    $('sat').onclick = () => {
+      if (!map) return;
+      map.removeLayer(base);
+      sat = !sat;
+      base = createTileLayer(sat ? 'World_Imagery' : 'World_Street_Map').addTo(map);
+      $('sat').classList.toggle('on', sat);
+      $('sat').setAttribute('aria-pressed', String(sat));
+      $('sat').textContent = sat ? 'Đổi về bản đồ đường' : 'Đổi nền vệ tinh';
+    };
+
+    // Bật/tắt chế độ kéo thả chỉnh vị trí ghim lấy tọa độ GPS
+    $('edit').onclick = () => {
+      editing = !editing;
+      $('edit').classList.toggle('on', editing);
+      $('edit').setAttribute('aria-pressed', String(editing));
+      $('coord').textContent = editing ? 'Kéo ghim trên bản đồ để xem tọa độ mới.' : '';
+      draw();
+    };
+  </script>
+</body>
+</html>
